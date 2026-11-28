@@ -50,13 +50,13 @@ SH.stats=function(c,t){darkBG(c,t);statusWin(c,t,A(6)-0.15,{lv:2,STR:6,AGI:7,INT
   if(t>TW('charisma')){toast(c,t,TW('charisma'),'⚠ DANGEROUS STAT',{col:RED_C,y:420});}};
 // 9 · "First quest: Feed your family. Reward: plus two strength."
 SH.quest=function(c,t){L2={dx:1,rim:'#ffc8a0',amb:'#2a2a48'};steppe(c,t,{x:540,y:1250,z:1.02,mm:50},{sky:'frost',gers:[[300,1.4]],world:(c2,GY)=>{
-    P(c2,'mother',330,GY+560,1.45,t,{f:1,view:'3q',eyes:'closed',brow:'worried',mouth:'frown',hf:[30,96],hb:[-30,96]});P(c2,'sib',470,GY+580,1.2,t,{eyes:'open',brow:'worried',mouth:'frown',hf:[26,96],hb:[-26,96]});
-    P(c2,'temboy',760,GY+590,1.4,t,{f:-1,view:'3q',eyes:'open',brow:'angry',mouth:'flat',hf:[-30,96],hb:[30,96]});}});
+    P(c2,'mother',320,GY+560,1.8,t,{f:1,view:'3q',eyes:'closed',brow:'worried',mouth:'frown',hf:[30,96],hb:[-30,96]});P(c2,'sib',490,GY+580,1.5,t,{eyes:'open',brow:'worried',mouth:'frown',hf:[26,96],hb:[-26,96]});
+    P(c2,'temboy',770,GY+590,1.75,t,{f:-1,view:'3q',eyes:'open',brow:'angry',mouth:'flat',hf:[-30,96],hb:[30,96]});}});
   sysMsg(c,t,A(8)-0.1,[['FEED YOUR FAMILY',TW('feed'),'#fff',54],['REWARD: +2 STR',TW('reward'),GOLD_C,50]],{y:640,h:330,title:'DAILY QUEST',icon:'!'});vignette(c,0.5);};
 // 10 · "So he hunted rats. Marmots. Anything that moved."
 SH.hunt=function(c,t){L2={dx:1,rim:'#ffc8a0',amb:'#2a2a48'};const sh=[TW('rats'),TW('marmots'),TW('anything')];
   steppe(c,t,{x:540,y:1250,z:1.0,mm:35},{sky:'frost',world:(c2,GY)=>{sh.forEach((ts,i)=>{const x=760+i*90,y=GY+300+i*60;marmot(c2,x,y,1.1-i*0.15,t,t>ts+0.25?1:0);arrowFly(c2,370,GY+440,x,y-40,(t-ts)/0.25,1.2);});
-    P(c2,'temboy',250,GY+580,1.5,t,{f:1,view:'3q',eyes:'squeeze',brow:'angry',mouth:'flat',hf:[100,-10],hb:[30,-4],propF:bowAt(0.25,0.8)});}});
+    P(c2,'temboy',250,GY+580,1.85,t,{f:1,view:'3q',eyes:'squeeze',brow:'angry',mouth:'flat',hf:[100,-10],hb:[30,-4],propF:bowAt(0.25,0.8)});}});
   sh.forEach((ts,i)=>plusPop(c,t,ts+0.25,'+10 XP',760+i*90,900+i*60));xpBar(c,t,540,560,640,clamp((t-A(9))/3.5),{lv:2});vignette(c,0.5);};
 // 11 · "Skill unlocked: Archery, level one."
 SH.skill=function(c,t){L2={dx:1,rim:'#9fe8ff',amb:'#1a2440'};steppe(c,t,{x:540,y:1300,z:1.0,mm:85},{sky:'frost',world:(c2,GY)=>{P(c2,'temboy',540,GY+700,2.7,t,{eyes:'wide',brow:'up',mouth:'smile',hf:[34,92],hb:[-34,92]});}});
@@ -65,7 +65,7 @@ SH.skill=function(c,t){L2={dx:1,rim:'#9fe8ff',amb:'#1a2440'};steppe(c,t,{x:540,y
 SH.birds=function(c,t){L2={dx:1,rim:'#ffd8b0',amb:'#2a3048'};const t0=A(11);const shots=[t0+0.5,t0+1.2,t0+1.9];
   steppe(c,t,{x:540,y:1350,z:1.0,mm:35},{sky:'dawn',snow:1,world:(c2,GY)=>{for(let i=0;i<5;i++){const hitT=shots[i%3]+0.3;const dead=i<3&&t>hitT;const bx=((200+i*190+t*120)%1300)-100,by=380+(i%2)*140+(dead?(t-hitT)*(t-hitT)*900:0);bird(c2,bx,by,1.3,t,i,dead?clamp((t-hitT)*2):0);
       if(i<3)arrowFly(c2,400,GY+300,bx,by,(t-shots[i])/0.3,1.4);}
-    P(c2,'temboy',330,GY+580,1.5,t,{f:1,view:'3q',eyes:'sly',brow:'angry',mouth:'smirk',hf:[80,-90],hb:[14,-40],propF:bowAt(-0.85,0.8)});}});
+    P(c2,'temboy',330,GY+580,1.85,t,{f:1,view:'3q',eyes:'sly',brow:'angry',mouth:'smirk',hf:[80,-90],hb:[14,-40],propF:bowAt(-0.85,0.8)});}});
   const lv=1+Math.floor(clamp((t-t0-0.4)/2.0)*6);toast(c,t,t0+0.4,'ARCHERY  LV.'+lv,{dur:3,y:470});vignette(c,0.45);};
 // 13 · "Then rivals caught him and locked a heavy wooden collar around his neck."
 SH.caught=function(c,t){L2={dx:1,rim:'#ffb070',amb:'#141a30'};steppe(c,t,{x:540,y:1250,z:1.02+(t-A(12))*0.015,mm:50},{sky:'night',moonX:220,gers:[[880,1.2]],world:(c2,GY)=>{
