@@ -1,0 +1,7 @@
+st/
+ch_*
+lk_*
+*.wav
+vid.mp4
+out/*.mp4
+*.log
