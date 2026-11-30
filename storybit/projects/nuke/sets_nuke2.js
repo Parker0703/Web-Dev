@@ -36,7 +36,8 @@ function buildLot(o={}){texInit();const D=[],g=new Geo(),lt=new Geo();slab(D);
   const NC=[['#e8dcc4','#a8442e','#2a4a7a'],['#c8d8e8','#4a4a52','#7a2a2a'],['#e8e0b8','#8a3a2a','#2a5a3a'],['#f0ece4','#3a4a5a','#3a3a5a'],['#e0c8a8','#6a3a2a','#2a4a7a']];
   for(let i=0;i<8;i++){const [c1,r1,s1]=NC[i%5];house2(g,-36+i*10.5,-40,0.85,c1,r1,{sh:s1,lit:o.town});}for(let i=0;i<9;i++)pole(g,-36+i*10,-21);
   for(const [x,z,h,sd] of [[-22,-2,7,1],[-26,-16,8,2],[24,-12,7,3],[30,0,6,4],[-30,-48,8,5],[6,-50,7,6],[34,-46,8,7]])tree2(g,x,z,h,sd*13);
-  if(o.u)for(let i=0;i<180;i++){const x=(hash(i*1.7)-0.5)*5,z=PZ0+0.4+hash(i*2.3)*(ZF-PZ0-0.8);const h=Math.max(0,1.1-Math.abs(x)*0.25-Math.abs(z-0.3)*0.25)*hash(i*3.1);G.cyl(g,M4.chain(M4.T(x,-PD+h,z),M4.RX(hash(i*5)*3),M4.RZ(hash(i*7)*3),M4.S(0.18,0.34,0.18)),i%3?'#3a3c40':'#4a4c52',{seg:10});}
+  const ug=new Geo();if(o.u)for(let i=0;i<180;i++){const x=(hash(i*1.7)-0.5)*5,z=PZ0+0.4+hash(i*2.3)*(ZF-PZ0-0.8);const h=Math.max(0,1.1-Math.abs(x)*0.25-Math.abs(z-0.3)*0.25)*hash(i*3.1);G.cyl(ug,M4.chain(M4.T(x,-PD+h,z),M4.RX(hash(i*5)*3),M4.RZ(hash(i*7)*3),M4.S(0.18,0.34,0.18)),i%3?'#1e7a22':'#2e9a2a',{seg:10});}
+  if(o.u)D.push({mesh:mesh(ug),M:M4.id(),col:[1,1,1],emis:[0.1,0.75,0.08],rim:0.9,spec:1.2,noShadow:1});
   if(o.rods&&!o.dome){for(const sx of [-1,1])for(const sz of [PZ0+0.4,ZF-0.4])BX(g,[sx*2.7,0,sz],[0.3,7.6,0.3],'#e8b830');BX(g,[0,7.6,(PZ0+ZF)/2],[6,0.4,ZF-PZ0],'#e8b830');BX(g,[0,8,(PZ0+ZF)/2],[3,1,2.2],'#3a3e44');}
   if(o.hall){// steam generator (tall vessel), turbine housing, generator, condenser block
     G.cyl(g,M4.chain(M4.T(7,0,0),M4.S(1.4,6.2,1.4)),'#d8dadc',{seg:28});G.sphere(g,M4.chain(M4.T(7,6.2,0),M4.S(1.4,0.8,1.4)),'#d8dadc',{su:24,sv:10});BX(g,[11.8,0,0],[11,0.4,6],'#a8a8a0');
@@ -48,7 +49,7 @@ function buildLot(o={}){texInit();const D=[],g=new Geo(),lt=new Geo();slab(D);
   if(o.dome)halfDome(D,4.6,5.6,5.6);
   if(o.tower)coolTower(g,17,-12,0.6);
   if(o.town){for(let i=0;i<4;i++)pole(g,18+i*7,-6-i*4,10);}
-  D.push({mesh:mesh(lt),M:M4.id(),col:[1,1,1],emis:[1.6,1.3,0.8],rim:0,noShadow:1});D.push({mesh:mesh(g),M:M4.id(),col:[1,1,1],rim:0.35,spec:0.4});return {D,pts:o.town?[[0,4,8,14,[1.2,1.0,0.7]]]:[]};}
+  D.push({mesh:mesh(lt),M:M4.id(),col:[1,1,1],emis:[1.6,1.3,0.8],rim:0,noShadow:1});D.push({mesh:mesh(g),M:M4.id(),col:[1,1,1],rim:0.35,spec:0.4});return {D,pts:(o.u&&!o.dome?[[0,-PD+1.2,0.3,7,[0.3,1.8,0.25]]]:[]).concat(o.town?[[0,4,8,14,[1.2,1.0,0.7]]]:[])};}
 LIGHT5.lotDay={sunDir:[-0.35,0.66,0.62],sunCol:[1.7,1.6,1.4],sky:[0.6,0.66,0.76],gnd:[0.4,0.5,0.3],fog:[0.78,0.86,0.96],fogD:0.0016,fogH:0,skyTop:[0.22,0.46,0.86],skyHor:[0.78,0.88,0.98],skyBot:[0.6,0.7,0.6],cloud:0.55,stars:0,sunSize:900,sunGlow:[1.0,0.95,0.8],
   post:{bloom:0.22,thr:1.1,sat:1.3,expo:0.92,lift:[0,0,0.01],gain:[1.0,1.0,0.98],vig:1.05,ink:1.25,inkW:2.8,inkFar:0.9}};
 LIGHT5.lotDusk=Object.assign({},LIGHT5.yardDusk,{post:Object.assign({},LIGHT5.yardDusk.post,{ink:1.25,inkW:2.8,inkFar:0.9})});
