@@ -35,7 +35,7 @@ function buildLot(o={}){texInit();const D=[],g=new Geo(),lt=new Geo();slab(D);
   const st=new Geo();qd(st,[[-40,0.02,-30],[44,0.02,-30],[44,0.02,-22],[-40,0.02,-22]],'#ffffff',8);D.push({mesh:mesh(st),M:M4.id(),tex:asphTex2(),col:[1,1,1],rim:0,spec:0.4});
   const NC=[['#e8dcc4','#a8442e','#2a4a7a'],['#c8d8e8','#4a4a52','#7a2a2a'],['#e8e0b8','#8a3a2a','#2a5a3a'],['#f0ece4','#3a4a5a','#3a3a5a'],['#e0c8a8','#6a3a2a','#2a4a7a']];
   for(let i=0;i<8;i++){const [c1,r1,s1]=NC[i%5];house2(g,-36+i*10.5,-40,0.85,c1,r1,{sh:s1,lit:o.town});}for(let i=0;i<9;i++)pole(g,-36+i*10,-21);
-  for(const [x,z,h,sd] of [[-22,-2,7,1],[-26,-16,8,2],[24,-12,7,3],[30,0,6,4],[-30,-48,8,5],[6,-50,7,6],[34,-46,8,7]])tree2(g,x,z,h,sd*13);
+  for(const [x,z,h,sd] of [[-22,-2,7,1],[-26,-16,8,2],...(o.noRT?[]:[[24,-12,7,3],[30,0,6,4]]),[-30,-48,8,5],[6,-50,7,6],[34,-46,8,7]])tree2(g,x,z,h,sd*13);
   const ug=new Geo();if(o.u)for(let i=0;i<180;i++){const x=(hash(i*1.7)-0.5)*5,z=PZ0+0.4+hash(i*2.3)*(ZF-PZ0-0.8);const h=Math.max(0,1.1-Math.abs(x)*0.25-Math.abs(z-0.3)*0.25)*hash(i*3.1);G.cyl(ug,M4.chain(M4.T(x,-PD+h,z),M4.RX(hash(i*5)*3),M4.RZ(hash(i*7)*3),M4.S(0.18,0.34,0.18)),i%3?'#1e7a22':'#2e9a2a',{seg:10});}
   if(o.u)D.push({mesh:mesh(ug),M:M4.id(),col:[1,1,1],emis:[0.1,0.75,0.08],rim:0.9,spec:1.2,noShadow:1});
   if(o.rods&&!o.dome){for(const sx of [-1,1])for(const sz of [PZ0+0.4,ZF-0.4])BX(g,[sx*2.7,0,sz],[0.3,7.6,0.3],'#e8b830');BX(g,[0,7.6,(PZ0+ZF)/2],[6,0.4,ZF-PZ0],'#e8b830');BX(g,[0,8,(PZ0+ZF)/2],[3,1,2.2],'#3a3e44');}
@@ -53,15 +53,15 @@ function buildLot(o={}){texInit();const D=[],g=new Geo(),lt=new Geo();slab(D);
 LIGHT5.lotDay={sunDir:[-0.35,0.66,0.62],sunCol:[1.7,1.6,1.4],sky:[0.6,0.66,0.76],gnd:[0.4,0.5,0.3],fog:[0.78,0.86,0.96],fogD:0.0016,fogH:0,skyTop:[0.22,0.46,0.86],skyHor:[0.78,0.88,0.98],skyBot:[0.6,0.7,0.6],cloud:0.55,stars:0,sunSize:900,sunGlow:[1.0,0.95,0.8],
   post:{bloom:0.22,thr:1.1,sat:1.3,expo:0.92,lift:[0,0,0.01],gain:[1.0,1.0,0.98],vig:1.05,ink:1.25,inkW:2.8,inkFar:0.9}};
 LIGHT5.lotDusk=Object.assign({},LIGHT5.yardDusk,{post:Object.assign({},LIGHT5.yardDusk.post,{ink:1.25,inkW:2.8,inkFar:0.9})});
-{const _gl=getSet;getSet=function(k){const S={L0:{},L1:{u:1},L4:{u:1,rods:1},L5:{u:1,rods:1,hall:1},L6:{u:1,rods:1,hall:1,loops:1},L7:{u:1,rods:1,hall:1,loops:1,dome:1},L8:{u:1,rods:1,hall:1,loops:1,dome:1,tower:1},L9:{u:1,rods:1,hall:1,loops:1,dome:1,tower:1,town:1}};
+{const _gl=getSet;getSet=function(k){const S={L0:{},L1:{u:1},L4:{u:1,rods:1},L5:{u:1,rods:1,hall:1},L6:{u:1,rods:1,hall:1,loops:1},L7:{u:1,rods:1,hall:1,loops:1,dome:1},L8:{u:1,rods:1,hall:1,loops:1,dome:1,tower:1},L9:{u:1,rods:1,hall:1,loops:1,dome:1,tower:1,town:1},L9t:{u:1,rods:1,hall:1,loops:1,dome:1,tower:1,town:1,noRT:1}};
   if(S[k])return SETS[k]||(SETS[k]=buildLot(S[k]));return _gl(k);};}
 PL.push(['T_a','L1','lotDay',[8,3.2,17],[0.5,-1.4,0],46],['T_b','L6','lotDay',[16,5.5,24],[5,0.5,-2],48],['T_c','L4','lotDay',[0.6,-1.2,9.5],[0,-2.6,0],50],['T_d','L8','lotDay',[20,6,30],[5,3,-4],48]);
 // ---------- camera moves (rendered frame sequences, 15 fps) + still plates ----------
 const MOVES={hook:['L9','lotDusk',[12,30,72],[8,9,28],[4,4,-10],[3,2,-6],46,46,2.6],dig:['L0','lotDay',[14,5,22],[6,2.6,12.5],[0,-1.2,0],[0,-2,0],46,46,4.3],
- flood:['L1','lotDay',[9,-1,14],[1.5,-1.6,9.6],[0.5,-2.4,0],[0,-2.8,0],46,48,2.4],turb:['L5','lotDay',[21,3.2,9],[11,3.4,8.5],[16,1.6,0],[10.5,2.2,0],42,42,5.2],
- loops:['L6','lotDay',[-0.5,-2.2,11],[10,1.8,15],[2,-2.6,ZF],[7,1.6,0],44,46,8.8],tower:['L8','lotDay',[9,1.6,6],[7,3,9],[17,3,-12],[17,12,-12],50,54,3.8],
+ flood:['L1','lotDay',[9,-1,14],[1.5,-1.6,9.6],[0.5,-2.4,0],[0,-2.8,0],46,48,2.4],turb:['L5','lotDay',[19,3.6,9.5],[9.5,3.2,8.5],[13,1.9,0],[11.5,2.0,0],42,42,5.2],
+ loops:['L6','lotDay',[-0.5,-2.2,11],[10,1.8,15],[2,-2.6,ZF],[7,1.6,0],44,46,8.8],tower:['L8','lotDay',[25,1.8,3],[23,2.6,6],[17,3,-12],[17,12,-12],50,54,3.8],
  end:['L9','lotDusk',[6,2.6,14],[22,26,50],[2,-0.5,0],[5,3,-8],46,48,6.8]};
 const QF=15;for(const [k,[set,mood,e0,e1,t0,t1,f0,f1,dur]] of Object.entries(MOVES)){const N=Math.ceil(dur*QF)+1;for(let i=0;i<N;i++){const u=i/(N-1),s=u*u*(3-2*u);const L=(a,b)=>a.map((v,j)=>v+(b[j]-v)*s);PL.push(['q_'+k+'_'+String(i).padStart(3,'0'),set,mood,L(e0,e1),L(t0,t1),f0+(f1-f0)*s]);}}
 PL.push(['S_pile','L1','lotDay',[0.6,-1.2,9.5],[0,-2.6,0],50],['S_rods','L4','lotDay',[0.6,-1.2,9.5],[0,-2.6,0],50],['S_dig1','L1','lotDay',[6,2.6,12.5],[0,-2,0],46],['S_wide4','L4','lotDay',[9,3.4,18],[0.5,0.6,0],48],
  ['S_phone','L4','lotDay',[5.5,0.7,10],[1,-0.2,1],46],['S_gen','L5','lotDay',[21,2.8,7],[16,1.8,0],40],['S_pipe','L6','lotDay',[8.5,-1.6,9],[6.6,-1.6,ZF],44],
- ['S_d6','L6','lotDay',[13,4.5,23],[3,1.2,0],48],['S_d7','L7','lotDay',[13,4.5,23],[3,1.2,0],48],['S_rim','L7','lotDay',[8.5,2.2,10],[4.8,2.4,ZF],40],['S_town','L9','lotDusk',[12,3,12],[26,5,-12],46]);
+ ['S_d6','L6','lotDay',[13,4.5,23],[3,1.2,0],48],['S_d7','L7','lotDay',[13,4.5,23],[3,1.2,0],48],['S_rim','L7','lotDay',[8.5,2.2,10],[4.8,2.4,ZF],40],['S_town','L9t','lotDusk',[14,2.5,12],[30,7,-16],50]);
