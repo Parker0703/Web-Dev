@@ -98,9 +98,10 @@ XN.tower=(c,t,u,d)=>{camAt(c,'n_y8w',[12,12,-20],1.15+u*0.03,{});const top=pp([1
   const k1=clamp((t-TW('smoke')+0.1)/0.3);if(k1>0){c.save();c.globalAlpha=k1;txt(c,'SMOKE',540,1120,90,'#888',{sw:14});c.strokeStyle='#ff3a2a';c.lineWidth=16;c.lineCap='round';seg(c,340,1150,740,1090);c.restore();}
   label3x(c,t,'WATER VAPOR',540,1250,clamp((t-TW('vapor')+0.1)/0.3),'#8ad8ff');};
 // "One pellet the size of your fingertip makes as much energy as a ton of coal."
-XN.pellet=(c,t,u,d)=>{camAt(c,'n_pel',[0.7,0.3,0],1.0+u*0.03,{});const pq=pp([0.75,0.03,1.1]);const cq=pp([1.5,0.4,0]);c.restore();const g=0.5+0.5*Math.sin(t*3);glowAt(c,pq.x,pq.y,140,'140,255,140',0.35+0.2*g);cgrade(c,t,{v:0.5});
-  label3x(c,t,'1 PELLET',pq.x+190,pq.y-20,clamp((t-TW('pellet')+0.1)/0.3),'#9adf6a');label3x(c,t,'1 TON OF COAL',cq.x,cq.y-260,clamp((t-TW('coal')+0.2)/0.3),'#e8eef4');
-  const k=clamp((t-TW('energy')+0.1)/0.3);if(k>0){c.save();c.globalAlpha=k;txt(c,'=',540,520,160,'#ffd23f',{sw:20});c.restore();}};
+XN.pellet=(c,t,u,d)=>{camAt(c,'n_pel',[0.7,0.3,0],1.08+u*0.03,{oy:260});const pq=pp([0.75,0.03,1.1]);const g=0.5+0.5*Math.sin(t*3);glowAt(c,pq.x,pq.y,120,'140,255,140',0.35+0.2*g);
+  const m=c.getTransform();c.restore();const sx=(m.a*pq.x+m.c*pq.y+m.e)/(m.a?(c.getTransform().a||1):1);cgrade(c,t,{v:0.5});const P=new DOMPoint(pq.x,pq.y).matrixTransform(m);const ss=c.getTransform().a;const X=P.x/ss,Y=P.y/ss;
+  label3x(c,t,'1 PELLET',Math.max(180,X-260),Y,clamp((t-TW('pellet')+0.1)/0.3),'#9adf6a');label3x(c,t,'1 TON OF COAL',540,560,clamp((t-TW('coal')+0.2)/0.3),'#e8eef4');
+  const k=clamp((t-TW('energy')+0.1)/0.3);if(k>0){c.save();c.globalAlpha=k;txt(c,'=',540,420,140,'#ffd23f',{sw:20});c.restore();}};
 // "Add power lines to the whole town." → "Congratulations. You built a nuclear power plant."
 const PY=[0,1,2,3,4].map(i=>[20+i*16,12*0.84,-20-i*8]);
 XN.lines=(c,t,u,d)=>{camAt(c,'n_town',[86,5,-62],1.04+u*0.03,{});const L=[0,1,2,3,4].map(i=>[20+i*16,12*0.84,-20-i*8]);c.lineWidth=4;
