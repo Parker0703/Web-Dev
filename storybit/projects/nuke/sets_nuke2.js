@@ -39,13 +39,19 @@ function buildLot(o={}){texInit();const D=[],g=new Geo(),lt=new Geo();slab(D);
   const ug=new Geo();if(o.u)for(let i=0;i<180;i++){const x=(hash(i*1.7)-0.5)*5,z=PZ0+0.4+hash(i*2.3)*(ZF-PZ0-0.8);const h=Math.max(0,1.1-Math.abs(x)*0.25-Math.abs(z-0.3)*0.25)*hash(i*3.1);G.cyl(ug,M4.chain(M4.T(x,-PD+h,z),M4.RX(hash(i*5)*3),M4.RZ(hash(i*7)*3),M4.S(0.18,0.34,0.18)),i%3?'#1e7a22':'#2e9a2a',{seg:10});}
   if(o.u)D.push({mesh:mesh(ug),M:M4.id(),col:[1,1,1],emis:[0.1,0.75,0.08],rim:0.9,spec:1.2,noShadow:1});
   if(o.rods&&!o.dome){for(const sx of [-1,1])for(const sz of [PZ0+0.4,ZF-0.4])BX(g,[sx*2.7,0,sz],[0.3,7.6,0.3],'#e8b830');BX(g,[0,7.6,(PZ0+ZF)/2],[6,0.4,ZF-PZ0],'#e8b830');BX(g,[0,8,(PZ0+ZF)/2],[3,1,2.2],'#3a3e44');}
-  if(o.hall){// steam generator (tall vessel), turbine housing, generator, condenser block
-    G.cyl(g,M4.chain(M4.T(7,0,0),M4.S(1.4,6.2,1.4)),'#d8dadc',{seg:28});G.sphere(g,M4.chain(M4.T(7,6.2,0),M4.S(1.4,0.8,1.4)),'#d8dadc',{su:24,sv:10});BX(g,[11.8,0,0],[11,0.4,6],'#a8a8a0');
-    G.cyl(g,M4.chain(M4.T(10,1.9,0),M4.RZ(-Math.PI/2),M4.S(1.25,4.4,1.25)),'#3a6a9a',{seg:28,rt:0.68});BX(g,[16,0.4,0],[2.4,2.8,2.4],'#2a6a3a');BX(g,[16,3.2,0],[2.0,0.3,2.0],'#c8a030');
-    G.cyl(g,M4.chain(M4.T(7.6,6.4,0),M4.RZ(-0.9),M4.S(0.3,3.4,0.3)),'#c8ccd0',{seg:12});}
-  if(o.loops){const tube=(a,b,r,col)=>{const d=vv.sub(b,a),L=Math.hypot(...d);const yaw=Math.atan2(-d[2],d[0]),pitch=Math.atan2(d[1],Math.hypot(d[0],d[2]));G.cyl(g,M4.chain(M4.T(...a),M4.RY(yaw),M4.RZ(pitch-Math.PI/2),M4.S(r,L,r)),col,{seg:12});};
-    const R='#d0402e',B='#2e72d0';tube([PX,-3.4,ZF-0.15],[7.6,-3.4,ZF-0.15],0.36,R);tube([7.6,-3.4,ZF-0.15],[7.6,0.3,ZF-0.15],0.36,R);tube([PX,-1.9,ZF-0.15],[6.4,-1.9,ZF-0.15],0.32,R);tube([6.4,-1.9,ZF-0.15],[6.4,0.3,ZF-0.15],0.32,R);
-    tube([7.6,5.0,0.9],[9.6,2.6,0.9],0.28,B);tube([14.4,1.0,-0.9],[7.8,1.0,-0.9],0.28,B);}
+  // one equipment line along the cut-away (z = EZ): steam generator, turbine, generator — every pipe joined with elbows + collars
+  const EZ=1.7,PR=0.32;const tube=(a,b,r,col)=>{const d=vv.sub(b,a),L=Math.hypot(...d);const yaw=Math.atan2(-d[2],d[0]),pitch=Math.atan2(d[1],Math.hypot(d[0],d[2]));G.cyl(g,M4.chain(M4.T(...a),M4.RY(yaw),M4.RZ(pitch-Math.PI/2),M4.S(r,L,r)),col,{seg:14});};
+  const run=(P,r,col)=>{for(let i=1;i<P.length;i++)tube(P[i-1],P[i],r,col);for(let i=1;i<P.length-1;i++)G.sphere(g,M4.chain(M4.T(...P[i]),M4.S(r*1.02,r*1.02,r*1.02)),col,{su:12,sv:8});};
+  const collar=(p,ax,r)=>{const M=ax==='x'?M4.RZ(-Math.PI/2):ax==='z'?M4.RX(Math.PI/2):M4.id();G.cyl(g,M4.chain(M4.T(...p),M,M4.S(r*1.45,0.16,r*1.45),M4.T(0,-0.5,0)),'#8a8e94',{seg:14});};
+  if(o.hall){G.cyl(g,M4.chain(M4.T(7.2,0,EZ),M4.S(1.3,6.6,1.3)),'#dfe1e3',{seg:32});G.sphere(g,M4.chain(M4.T(7.2,6.6,EZ),M4.S(1.3,0.75,1.3)),'#dfe1e3',{su:28,sv:12});for(const y of [1.2,3.3,5.4])G.cyl(g,M4.chain(M4.T(7.2,y,EZ),M4.S(1.34,0.12,1.34)),'#9aa0a6',{seg:32});
+    BX(g,[12.6,0,1.5],[8.6,0.35,3],'#a8a8a0');BX(g,[11.6,0.35,EZ],[3,0.6,2.4],'#6a7078');// condenser under the turbine
+    G.cyl(g,M4.chain(M4.T(9.4,2.2,EZ),M4.RZ(-Math.PI/2),M4.S(1.25,4.4,1.25)),'#3a6a9a',{seg:32,rt:0.68});for(const x of [9.6,13.6])BX(g,[x,0.35,EZ],[0.5,1.2,1.6],'#5a6068');
+    BX(g,[15.4,0.35,EZ],[2.4,2.8,2.4],'#2a6a3a');BX(g,[15.4,3.15,EZ],[2.0,0.3,2.0],'#c8a030');tube([13.8,2.2,EZ],[14.2,2.2,EZ],0.35,'#8a8e94');
+    run([[7.2,7.2,EZ],[7.2,8.0,EZ],[9.9,8.0,EZ],[9.9,3.3,EZ]],0.3,'#e8eaee');collar([9.9,3.35,EZ],'y',0.3);// steam line
+    run([[11.6,0.35,EZ+1.25],[11.6,0.35,EZ+1.6],[8.5,0.35,EZ+1.6],[8.5,0.9,EZ+1.6],[8.0,0.9,EZ+1.05]],0.24,'#2e72d0');}// feed water back to the steam generator
+  if(o.loops){const R='#d0402e',ZP=ZF-0.05;// hot leg (upper) + cold leg (lower), both through the cut face into the steam generator
+    run([[PX,-2.0,ZP],[6.85,-2.0,ZP],[6.85,0.9,ZP],[6.85,0.9,2.95]],PR,R);run([[PX,-3.4,ZP],[7.55,-3.4,ZP],[7.55,0.9,ZP],[7.55,0.9,2.95]],PR,R);
+    for(const y of [-2.0,-3.4])collar([PX+0.1,y,ZP],'x',PR);for(const x of [6.85,7.55])collar([x,0.9,2.95],'z',PR);G.cyl(g,M4.chain(M4.T(6.85,-1.0,ZP),M4.S(0.5,0.6,0.5)),'#6a6e74',{seg:14});}
   if(o.dome)halfDome(D,4.6,5.6,5.6);
   if(o.tower)coolTower(g,17,-12,0.6);
   if(o.town){for(let i=0;i<4;i++)pole(g,18+i*7,-6-i*4,10);}
@@ -58,10 +64,10 @@ LIGHT5.lotDusk=Object.assign({},LIGHT5.yardDusk,{post:Object.assign({},LIGHT5.ya
 PL.push(['T_a','L1','lotDay',[8,3.2,17],[0.5,-1.4,0],46],['T_b','L6','lotDay',[16,5.5,24],[5,0.5,-2],48],['T_c','L4','lotDay',[0.6,-1.2,9.5],[0,-2.6,0],50],['T_d','L8','lotDay',[20,6,30],[5,3,-4],48]);
 // ---------- camera moves (rendered frame sequences, 15 fps) + still plates ----------
 const MOVES={hook:['L9','lotDusk',[12,30,72],[8,9,28],[4,4,-10],[3,2,-6],46,46,2.6],dig:['L0','lotDay',[14,5,22],[6,2.6,12.5],[0,-1.2,0],[0,-2,0],46,46,4.3],
- flood:['L1','lotDay',[9,-1,14],[1.5,-1.6,9.6],[0.5,-2.4,0],[0,-2.8,0],46,48,2.4],turb:['L5','lotDay',[19,3.6,9.5],[9.5,3.2,8.5],[13,1.9,0],[11.5,2.0,0],42,42,5.2],
- loops:['L6','lotDay',[-0.5,-2.2,11],[10,1.8,15],[2,-2.6,ZF],[7,1.6,0],44,46,8.8],tower:['L8','lotDay',[25,1.8,3],[23,2.6,6],[17,3,-12],[17,12,-12],50,54,3.8],
+ flood:['L1','lotDay',[9,-1,14],[1.5,-1.6,9.6],[0.5,-2.4,0],[0,-2.8,0],46,48,2.4],turb:['L5','lotDay',[18,3.8,11],[8.6,3.4,10],[12.6,2.4,1.7],[10.8,2.6,1.7],42,42,5.2],
+ loops:['L6','lotDay',[0.5,-2.4,10.5],[11,3.5,17],[3.5,-2.6,ZF],[7.6,3,1.7],44,48,8.8],tower:['L8','lotDay',[25,1.8,3],[23,2.6,6],[17,3,-12],[17,12,-12],50,54,3.8],
  end:['L9','lotDusk',[6,2.6,14],[22,26,50],[2,-0.5,0],[5,3,-8],46,48,6.8]};
-const QF=15;for(const [k,[set,mood,e0,e1,t0,t1,f0,f1,dur]] of Object.entries(MOVES)){const N=Math.ceil(dur*QF)+1;for(let i=0;i<N;i++){const u=i/(N-1),s=u*u*(3-2*u);const L=(a,b)=>a.map((v,j)=>v+(b[j]-v)*s);PL.push(['q_'+k+'_'+String(i).padStart(3,'0'),set,mood,L(e0,e1),L(t0,t1),f0+(f1-f0)*s]);}}
+const QF=30;for(const [k,[set,mood,e0,e1,t0,t1,f0,f1,dur]] of Object.entries(MOVES)){const N=Math.ceil(dur*QF)+1;for(let i=0;i<N;i++){const u=i/(N-1),s=u*u*(3-2*u);const L=(a,b)=>a.map((v,j)=>v+(b[j]-v)*s);PL.push(['q_'+k+'_'+String(i).padStart(3,'0'),set,mood,L(e0,e1),L(t0,t1),f0+(f1-f0)*s]);}}
 PL.push(['S_pile','L1','lotDay',[0.6,-1.2,9.5],[0,-2.6,0],50],['S_rods','L4','lotDay',[0.6,-1.2,9.5],[0,-2.6,0],50],['S_dig1','L1','lotDay',[6,2.6,12.5],[0,-2,0],46],['S_wide4','L4','lotDay',[9,3.4,18],[0.5,0.6,0],48],
- ['S_phone','L4','lotDay',[5.5,0.7,10],[1,-0.2,1],46],['S_gen','L5','lotDay',[21,2.8,7],[16,1.8,0],40],['S_pipe','L6','lotDay',[8.5,-1.6,9],[6.6,-1.6,ZF],44],
+ ['S_phone','L4','lotDay',[5.5,0.7,10],[1,-0.2,1],46],['S_gen','L5','lotDay',[22,4.2,12],[14.6,2,1.7],40],['S_pipe','L6','lotDay',[9.5,-1.2,9.5],[6.6,-1.4,ZF],44],
  ['S_d6','L6','lotDay',[13,4.5,23],[3,1.2,0],48],['S_d7','L7','lotDay',[13,4.5,23],[3,1.2,0],48],['S_rim','L7','lotDay',[8.5,2.2,10],[4.8,2.4,ZF],40],['S_town','L9t','lotDusk',[14,2.5,12],[30,7,-16],50]);
