@@ -7,3 +7,4 @@ MOOD.seaClear=['#f4f8ff','#5a6a7a'];
 MOOD.desertGold=['#ffd8a0','#6a5040'];MOOD.cairoDay=['#fff0d0','#7a6a58'];MOOD.cairoDusk=['#ffb070','#5a4050'];MOOD.soukDay=['#ffe0b0','#5a4636'];MOOD.maliDay=['#fff0d0','#7a6050'];MOOD.study=['#ffc880','#2e2620'];
 MOOD.iceDusk=['#ffc8a8','#5a6488'];MOOD.iceGrey=['#e8eef6','#5a6070'];MOOD.iceNight=['#a8c8ff','#2a3048'];MOOD.iceGold=['#ffe0b0','#6a6070'];
 MOOD.yardDay=['#fff4dc','#6a7a6a'];MOOD.yardDusk=['#ffc890','#4a4a60'];MOOD.table=['#ffe8c8','#2a2420'];
+MOOD.lotDay=['#fff4dc','#6a7a7a'];MOOD.lotDusk=['#ffc890','#4a4a60'];
