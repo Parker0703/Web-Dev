@@ -56,3 +56,12 @@ LIGHT5.lotDusk=Object.assign({},LIGHT5.yardDusk,{post:Object.assign({},LIGHT5.ya
 {const _gl=getSet;getSet=function(k){const S={L0:{},L1:{u:1},L4:{u:1,rods:1},L5:{u:1,rods:1,hall:1},L6:{u:1,rods:1,hall:1,loops:1},L7:{u:1,rods:1,hall:1,loops:1,dome:1},L8:{u:1,rods:1,hall:1,loops:1,dome:1,tower:1},L9:{u:1,rods:1,hall:1,loops:1,dome:1,tower:1,town:1}};
   if(S[k])return SETS[k]||(SETS[k]=buildLot(S[k]));return _gl(k);};}
 PL.push(['T_a','L1','lotDay',[8,3.2,17],[0.5,-1.4,0],46],['T_b','L6','lotDay',[16,5.5,24],[5,0.5,-2],48],['T_c','L4','lotDay',[0.6,-1.2,9.5],[0,-2.6,0],50],['T_d','L8','lotDay',[20,6,30],[5,3,-4],48]);
+// ---------- camera moves (rendered frame sequences, 15 fps) + still plates ----------
+const MOVES={hook:['L9','lotDusk',[12,30,72],[8,9,28],[4,4,-10],[3,2,-6],46,46,2.6],dig:['L0','lotDay',[14,5,22],[6,2.6,12.5],[0,-1.2,0],[0,-2,0],46,46,4.3],
+ flood:['L1','lotDay',[9,-1,14],[1.5,-1.6,9.6],[0.5,-2.4,0],[0,-2.8,0],46,48,2.4],turb:['L5','lotDay',[21,3.2,9],[11,3.4,8.5],[16,1.6,0],[10.5,2.2,0],42,42,5.2],
+ loops:['L6','lotDay',[-0.5,-2.2,11],[10,1.8,15],[2,-2.6,ZF],[7,1.6,0],44,46,8.8],tower:['L8','lotDay',[9,1.6,6],[7,3,9],[17,3,-12],[17,12,-12],50,54,3.8],
+ end:['L9','lotDusk',[6,2.6,14],[22,26,50],[2,-0.5,0],[5,3,-8],46,48,6.8]};
+const QF=15;for(const [k,[set,mood,e0,e1,t0,t1,f0,f1,dur]] of Object.entries(MOVES)){const N=Math.ceil(dur*QF)+1;for(let i=0;i<N;i++){const u=i/(N-1),s=u*u*(3-2*u);const L=(a,b)=>a.map((v,j)=>v+(b[j]-v)*s);PL.push(['q_'+k+'_'+String(i).padStart(3,'0'),set,mood,L(e0,e1),L(t0,t1),f0+(f1-f0)*s]);}}
+PL.push(['S_pile','L1','lotDay',[0.6,-1.2,9.5],[0,-2.6,0],50],['S_rods','L4','lotDay',[0.6,-1.2,9.5],[0,-2.6,0],50],['S_dig1','L1','lotDay',[6,2.6,12.5],[0,-2,0],46],['S_wide4','L4','lotDay',[9,3.4,18],[0.5,0.6,0],48],
+ ['S_phone','L4','lotDay',[5.5,0.7,10],[1,-0.2,1],46],['S_gen','L5','lotDay',[21,2.8,7],[16,1.8,0],40],['S_pipe','L6','lotDay',[8.5,-1.6,9],[6.6,-1.6,ZF],44],
+ ['S_d6','L6','lotDay',[13,4.5,23],[3,1.2,0],48],['S_d7','L7','lotDay',[13,4.5,23],[3,1.2,0],48],['S_rim','L7','lotDay',[8.5,2.2,10],[4.8,2.4,ZF],40],['S_town','L9','lotDusk',[12,3,12],[26,5,-12],46]);
