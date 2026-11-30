@@ -36,9 +36,34 @@ XN.nothing=(c,t,u,d)=>{camAt(c,'S_pile',[0,-2.6,0],1.04+u*0.03,{});uGlow(c,t,0.7
   const k=clamp((t-TW('disappointing')+0.1)/0.3);if(k>0){c.save();c.globalAlpha=k;txt(c,'...',540,420,120,'#fff',{sw:16});c.restore();}};
 XN.flood=(c,t,u,d)=>{seq(c,'flood',u/d);const lv=eo(clamp(u/1.8));uGlow(c,t,0.7);waterBox(c,t,lv);const hose=pp([-5,1.2,1]),tip=pp([-2.4,-0.6,0.4]);if(u<2.0){c.save();c.strokeStyle='rgba(140,200,255,0.8)';c.lineWidth=22;c.lineCap='round';c.beginPath();c.moveTo(hose.x,hose.y);c.quadraticCurveTo((hose.x+tip.x)/2,hose.y-60,tip.x,tip.y);c.stroke();c.strokeStyle='rgba(255,255,255,0.5)';c.lineWidth=7;c.stroke();c.restore();}
   glass(c);c.restore();cgrade(c,t,{v:0.45});};XS('flood','flood');
-XN.melt=(c,t,u,d)=>{const tm=TW('melts')-0.2;const m=clamp((t-tm)/1.2);const hot=clamp(u/2.4);camAt(c,'S_pile',[0,-2.6,0],1.04+u*0.03,dzSh(t,m*5));uGlow(c,t,1-m,'255,160,60');if(m<1)waterBox(c,t,1-m*0.7,{hot,boil:hot});
-  const ctr=pp([0,-PD2+0.4,0.3]);if(m>0){c.save();const R=lerp(80,330,eo(m));const g=c.createRadialGradient(ctr.x,ctr.y,10,ctr.x,ctr.y,R);g.addColorStop(0,'#fff6c0');g.addColorStop(0.3,'#ffb030');g.addColorStop(0.75,'#e04a10');g.addColorStop(1,'rgba(160,20,0,0)');c.fillStyle=g;c.beginPath();c.ellipse(ctr.x,ctr.y,R*1.3,R*0.45,0,0,TAU);c.fill();c.restore();glowAt(c,ctr.x,ctr.y-80,800,'255,120,40',0.5*m);}
-  steamPuffs(c,t,ctr.x,ctr.y-120,1.6,14,0.4*hot+0.2*m);glass(c);c.restore();heatHaze(c,t,540,1000,700,600,hot);cgrade(c,t,{tint:`rgba(${lerp(40,140,hot)|0},40,20,0.35)`,v:0.6});gauge(c,820,560,130,lerp(0.3,1,hot)+Math.sin(t*30)*0.01*m,Math.round(lerp(60,2800,hot))+'°C');
+// ---- meltdown: pellets heat green→orange→white, water flashes to steam, pellets slump into a churning lava pool that eats through the floor
+function lavaFill(c,t,poly,heat=1,seed=0){c.save();c.beginPath();poly.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();c.clip();
+  const xs=poly.map(q=>q.x),ys=poly.map(q=>q.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'#ffe680');g.addColorStop(0.4,'#ff9a1a');g.addColorStop(1,'#c8300a');c.fillStyle=g;c.fillRect(x0,y0,x1-x0,y1-y0);
+  for(let i=0;i<46;i++){const px=lerp(x0,x1,(hash(i*1.7+seed)+t*0.03*(hash(i)-0.5))%1),py=lerp(y0,y1,hash(i*2.9+seed))+Math.sin(t*1.3+i)*10;const r=(18+hash(i*5)*46)*(0.8+0.2*Math.sin(t*2+i));
+    const hot=hash(i*7)>0.55;const gg=c.createRadialGradient(px,py,1,px,py,r);gg.addColorStop(0,hot?'rgba(255,255,220,0.9)':'rgba(90,20,6,0.85)');gg.addColorStop(1,hot?'rgba(255,200,80,0)':'rgba(120,30,8,0)');c.fillStyle=gg;c.beginPath();c.ellipse(px,py,r*1.4,r*0.7,0,0,TAU);c.fill();}
+  c.strokeStyle='rgba(255,250,200,0.55)';c.lineWidth=3;for(let k=0;k<10;k++){const yy=lerp(y0,y1,(k+0.5)/10);c.beginPath();for(let x=x0;x<=x1;x+=24){const v=yy+Math.sin(x*0.02+t*2+k)*8;x===x0?c.moveTo(x,v):c.lineTo(x,v);}c.stroke();}
+  for(let i=0;i<14;i++){const ph=(t*1.1+hash(i*3+seed))%1;const px=lerp(x0,x1,hash(i*11+seed)),py=lerp(y0,y1,hash(i*13+seed));c.strokeStyle=`rgba(255,255,230,${0.9*(1-ph)})`;c.lineWidth=3;c.beginPath();c.arc(px,py,4+ph*22,0,TAU);c.stroke();}
+  c.restore();}
+XN.melt=(c,t,u,d)=>{const tm=TW('melts')-0.2;const m=eo(clamp((t-tm)/1.6));const hot=clamp(u/2.6);camAt(c,'T_a',[0.3,-3.2,1],lerp(1.2,1.32,clamp(u/d)),dzSh(t,2+m*6));
+  const col=`${255|0},${lerp(255,190,hot)|0},${lerp(90,40,hot)|0}`;uGlow(c,t,1.2*(1-m*0.6),hot<0.3?'90,255,90':col);
+  // pellet pile tint: green → orange → white-hot, fading as it melts
+  const pc=pp([0,-PD2+0.6,0.3]);c.save();c.globalCompositeOperation='lighter';const tg=c.createRadialGradient(pc.x,pc.y,10,pc.x,pc.y,520);tg.addColorStop(0,`rgba(255,${lerp(120,240,hot)|0},${lerp(40,200,hot)|0},${0.55*hot*(1-m*0.5)})`);tg.addColorStop(1,'rgba(255,120,40,0)');c.fillStyle=tg;c.beginPath();c.ellipse(pc.x,pc.y,620,220,0,0,TAU);c.fill();c.restore();
+  if(m<1)waterBox(c,t,lerp(1,0.15,m),{hot,boil:hot});
+  // lava pool: top surface rising + molten front against the glass
+  if(m>0){const yl=lerp(-PD2,-PD2+0.75,m);const top=[[-2.95,yl,PZ02+0.05],[2.95,yl,PZ02+0.05],[2.95,yl,ZF2],[-2.95,yl,ZF2]].map(pp);const front=[[-2.95,-PD2,ZF2],[2.95,-PD2,ZF2],[2.95,yl,ZF2],[-2.95,yl,ZF2]].map(pp);
+    glowAt(c,pc.x,pc.y,900,'255,110,30',0.55*m);lavaFill(c,t,top,m,1);lavaFill(c,t,front,m,7);
+    // sinking pellets
+    for(let i=0;i<24;i++){const sk=clamp(m*1.6-hash(i)*0.6);if(sk>=1)continue;const q=pp([(hash(i*3)-0.5)*4.8,yl+0.05,PZ02+0.6+hash(i*5)*4.6]);c.save();c.translate(q.x,q.y+sk*14);c.rotate(hash(i)*3);c.globalAlpha=1-sk;c.fillStyle=`rgb(${lerp(60,255,hot)|0},${lerp(110,200,hot)|0},${lerp(60,120,hot)|0})`;c.strokeStyle='#2a0a04';c.lineWidth=2;const w=18*(1-sk*0.6),h=30*(1-sk*0.6);c.fillRect(-w/2,-h/2,w,h);c.strokeRect(-w/2,-h/2,w,h);c.restore();}
+    // lava burning through the floor: drips + glowing cracks down the cut face below the pit
+    const fb=[pp([-2.8,-PD2,ZF2]),pp([2.8,-PD2,ZF2])];const dr=clamp((t-tm-0.6)/2.4);
+    for(let i=0;i<9;i++){const x=lerp(fb[0].x,fb[1].x,(i+0.5)/9)+Math.sin(i*7)*20,y=lerp(fb[0].y,fb[1].y,(i+0.5)/9);const L=dr*(90+hash(i*3)*170);if(L<4)continue;const w=24+hash(i*5)*22;
+      const g=c.createLinearGradient(0,y,0,y+L);g.addColorStop(0,'#ffd060');g.addColorStop(0.6,'#ff6a10');g.addColorStop(1,'#a81a04');c.fillStyle=g;c.strokeStyle='rgba(60,10,0,0.8)';c.lineWidth=2;c.beginPath();c.moveTo(x-w/2,y);c.quadraticCurveTo(x-w*0.3,y+L*0.7,x,y+L);c.quadraticCurveTo(x+w*0.3,y+L*0.7,x+w/2,y);c.closePath();c.fill();c.stroke();
+      const ph=(t*1.4+hash(i))%1;c.fillStyle='#ffb030';c.beginPath();c.arc(x,y+L+ph*120,w*0.35,0,TAU);c.fill();glowAt(c,x,y+L*0.6,90,'255,120,30',0.5*dr);}
+    c.save();c.strokeStyle=`rgba(255,140,40,${0.8*dr})`;c.lineWidth=4;c.shadowColor='#ff6a10';c.shadowBlur=18;for(let i=0;i<6;i++){c.beginPath();let x=lerp(fb[0].x,fb[1].x,hash(i*9)),y=fb[0].y;c.moveTo(x,y);for(let k=0;k<6;k++){x+=(hash(i*k+3)-0.5)*70;y+=30+hash(i+k)*40*dr;c.lineTo(x,y);}c.stroke();}c.restore();
+    for(let i=0;i<40;i++){const ph=(t*0.5+hash(i*3))%1;const x=pc.x+(hash(i)-0.5)*700+Math.sin(t*2+i)*20,y=pc.y-ph*700;glowDot(c,x,y,3+hash(i*5)*3,'255,170,60',(1-ph)*m);}}
+  steamPuffs(c,t,pc.x,pc.y-160,2.0,18,0.5*hot*(1-m*0.4)+0.3*m*(1-m));glass(c);c.restore();heatHaze(c,t,540,1000,800,700,Math.max(hot,m));
+  cgrade(c,t,{tint:`rgba(${lerp(40,160,Math.max(hot,m))|0},40,20,0.35)`,v:0.6});gauge(c,820,560,130,lerp(0.3,1,hot)+Math.sin(t*30)*0.01*m,Math.round(lerp(60,2800,hot))+'°C');
   if(t>LT(7)-0.1){if(Math.sin(t*12)>0){c.fillStyle='rgba(255,30,20,0.18)';c.fillRect(0,0,W,H);}stamp2(c,'MELTDOWN',540,440,clamp((t-TW('meltdown'))/0.25),'#ff3a2a',120);}};
 XN.rodsIn=(c,t,u,d)=>{const k=eio(clamp((t-TW('jam'))/0.6));camAt(c,'S_wide4',[0.5,0.6,0],1.04+u*0.03,dzSh(t,k>0.9&&k<1?12:0));rods2(c,lerp(7.0,-PD2+0.4,k));uGlow(c,t,1-k*0.5,k<0.5?'255,160,60':'90,255,90');waterBox(c,t,1,{hot:1-k*0.7,boil:1-k});glass(c);c.restore();cgrade(c,t,{v:0.5});label3x(c,t,'CONTROL RODS',540,420,clamp((t-TW('control'))/0.3),'#c8d4e0');};
 XN.calm=(c,t,u,d)=>{camAt(c,'S_rods',[0,-2.6,0],1.04+u*0.03,{});rods2(c,-PD2+0.4);uGlow(c,t,0.5);waterBox(c,t,1,{hot:0.25*(1-clamp(u/1.2))});glass(c);c.restore();cgrade(c,t,{v:0.5});gauge(c,820,560,130,lerp(1,0.4,eo(clamp(u/1.2))),Math.round(lerp(2800,300,eo(clamp(u/1.2))))+'°C');};
