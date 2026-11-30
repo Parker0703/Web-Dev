@@ -37,9 +37,22 @@ XI.ten=(c,t,u,d)=>{camAt(c,'fi_wide',[0,30,-14],1.0+u*0.03,{});c.restore();snowF
 XI.iceland=(c,t,u,d)=>{camAt(c,'rv_wide',[-0.8,9,-40],1.0+u*0.03,hh(t,2));const L=[];for(const [x,y,k] of [[380,1500,'ice1'],[700,1460,'ice2'],[560,1360,'ice4']]){const p=gp(x,y);L.push(A_(p,()=>who(c,k,p,F('dot','flat','flat',{seed:x,back:1,walk:1,ph:t*6+x}))));}depth(L);c.restore();
   snowFx(c,t,130,0.85);cgrade(c,t,{flare:[880,640],v:0.55});dzYear(c,'2008',clamp((t-TW('2008')+0.1)/0.35));tagC(c,540,560,'REYKJAVÍK, ICELAND',clamp((t-TW('iceland')+0.1)/0.3));};
 // 4 · "…borrowing enormous amounts of money from abroad, expanding rapidly…" foreign money pours into the towers
-XI.borrow=(c,t,u,d)=>{camAt(c,'fi_low',[0,20,-14],1.0+u*0.04,{});c.restore();cgrade(c,t,{v:0.5});const k=clamp((t-TW('borrowing')+0.2)/0.4);
-  moneyStream(c,t,-100,300,540,900,26,k);moneyStream(c,t,1180,260,560,880,26,k,'$£€');tagC(c,540,420,'BORROWED FROM ABROAD',clamp((t-TW('abroad')+0.1)/0.3));
-  const g=clamp((t-TW('expanding'))/1.2);if(g>0){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=0.35*g;const gg=c.createRadialGradient(540,900,0,540,900,700);gg.addColorStop(0,'rgba(255,220,120,1)');gg.addColorStop(1,'rgba(255,200,80,0)');c.fillStyle=gg;c.fillRect(0,0,W,H);c.restore();}};
+const p2x=p=>pp(p).x;
+function cash(c,x,y,s,rot=0){c.save();c.translate(x,y);c.rotate(rot);c.scale(s,s);for(let k=0;k<3;k++){c.fillStyle=['#5aa86a','#4a9a5a','#6ab87a'][k];c.strokeStyle='#123a1e';c.lineWidth=3;c.beginPath();c.roundRect(-40,-22-k*7,80,44,5);c.fill();c.stroke();}c.fillStyle='#e8e0c0';c.fillRect(-8,-36,16,44);c.restore();}
+// 4 · "…borrowing enormous amounts of money from abroad, expanding rapidly…" foreign lenders hand over cash → the towers shoot up
+XI.borrow=(c,t,u,d)=>{const te=TW('expanding')-0.15;
+  if(t<te){camAt(c,'fi_wideG',[0,30,-14],1.1,{});c.restore();regrade(c,'blur(5px) brightness(0.8)');const k=clamp((t-TW('borrowing')+0.3)/1.4);
+    const lend=[['investor',-1,'LONDON',150,1640,1.7],['investor2',1,'AMSTERDAM',930,1640,1.7],['investor',-1,'FRANKFURT',300,1470,1.25],['investor2',1,'LUXEMBOURG',780,1470,1.25]];
+    lend.sort((a,b)=>a[4]-b[4]).forEach(([kind,side,city,x1,y,sc],i)=>{const kk=eo(clamp((t-TW('borrowing')+0.3-i*0.35)/1.0));const x=lerp(x1+side*500,x1,kk);
+      const r=who(c,kind,[0,0,0],F('happy','up','smile',{seed:20+i,f:-side,view:'3q',walk:kk<1?1:0,ph:t*7+i,abs:{x,y,s:sc},hf:[-side*-1*-90,-20]}));
+      if(r){cash(c,r.hf.x,r.hf.y+10,0.9*sc/1.7,side*0.2);txt(c,city,x,y-300*sc,30*sc/1.5,'#ffd23f',{sw:7});}});
+    const r=who(c,'banker',[0,0,0],F('happy','smug','smirk',{seed:4,abs:{x:540,y:1760,s:2.0},hf:[30,40],hb:[-30,40]}));if(r){c.save();c.translate(r.hf.x-20,r.hf.y+30);c.fillStyle='#2a2018';c.strokeStyle=OL;c.lineWidth=4;c.beginPath();c.roundRect(-80,-10,160,90,8);c.fill();c.stroke();for(let n=0;n<Math.floor(k*6);n++)cash(c,-40+(n%3)*40,-14-Math.floor(n/3)*14,0.7,0);c.restore();}
+    snowFx(c,t,50,0.6);cgrade(c,t,{v:0.5});tagC(c,540,420,'LOANS FROM ABROAD',clamp((t-TW('abroad')+0.1)/0.3));
+    if(card(c,540,600,340,140,clamp((t-TW('enormous')+0.1)/0.3),{col:'#ff5a4a'})){txt(c,'ICELAND BANK DEBT',0,-36,28,'#ff5a4a',{stroke:false,ls:2});c.fillStyle='#2a3448';c.fillRect(-130,0,260,26);c.fillStyle='#ff5a4a';c.fillRect(-130,0,260*clamp(k*1.2),26);cardEnd(c);}return;}
+  // expanding rapidly: the towers grow out of the ground, cash pouring in from both sides
+  camAt(c,'fi_wideR',[0,30,-14],1.04,{});const g=eo(clamp((t-te)/1.6));towers(c,t,[0,1,2].map(i=>1-clamp(g*1.25-i*0.12)),{noDust:1});c.restore();
+  for(let i=0;i<10;i++){const q=((t*0.7+i/10)%1);const side=i%2?1:-1;const tx=[300,560,820][i%3],ty=900;cash(c,lerp(side>0?1200:-120,tx,q),lerp(500+hash(i)*300,ty,q)-Math.sin(q*Math.PI)*160,0.9,q*3*side);}
+  snowFx(c,t,40,0.5);cgrade(c,t,{flare:[200,900],v:0.5});tagC(c,540,420,'EXPANDING RAPIDLY',clamp((t-te)/0.3));};
 // 5 · "…and becoming ridiculously powerful." the bankers on the plaza, champagne-level smug
 XI.powerful=(c,t,u,d)=>{camAt(c,'fi_plaza',[0,1.4,8],1.04+u*0.03,{});const L=[];for(const [x,y,k,hf] of [[300,1580,'banker2',null],[540,1640,'banker',null],[790,1590,'banker3',null]]){const p=gp(x,y);L.push(A_(p,()=>who(c,k,p,F('sly','smug','smirk',Object.assign({seed:x,f:x<540?1:-1,view:x===540?'front':'3q'},hf?{hf}:{})))));}depth(L);c.restore();
   snowFx(c,t,50,0.6);cgrade(c,t,{v:0.5});tagC(c,540,420,'TOO BIG TO FAIL?',clamp((t-TW('ridiculously')+0.1)/0.3));};
