@@ -114,3 +114,9 @@ StoryBit B props: edit `props3d.js` → `node prun.js` → `python3 pkey.py` (re
 Render time target under ~30 min, always in resumable chunks.
 
 Before full render, check every still: framing, nobody cut at edges, nobody inside furniture, faces clear, arms from shoulders, front view unless an action needs 3/4.
+
+## 9. 3D explainer videos ("how does X work") — script method
+- No people: machines/objects only, mostly 3D, step-by-step visuals that build the thing on screen piece by piece.
+- Script = "build it yourself" chain: start from the simplest naive version ("Dig a hole and fill it with uranium… nothing happens"), then every fix creates the next problem ("But… / So you…"), each beat adds one real part of the machine. Never say "Step one/two".
+- Second person ("you"), funny, punchy; one big real number near the end; final line "Congratulations, you built a …".
+- Every fact checked; fix myths in the user's draft and say what was changed.
