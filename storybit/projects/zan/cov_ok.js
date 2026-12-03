@@ -1,0 +1,6 @@
+SHOTS.length=0;SHOTS.push([0,(c,t)=>{t=40;T=t;camAt(c,'o_bathC',[0,1.6,0],1.12,{});bathScene(c,t,WL,[[HP,()=>harrisonBath(c,t,HP,{e:'wide',b:'up',m:'o'})]],{dark:1});c.restore();
+  regrade(c,'brightness(0.62) saturate(0.85)');torch(c,1020,420,2.16,1500,0.6);cgrade(c,t,{tint:'rgba(10,40,70,0.45)',v:0.8});
+  c.save();const tg=c.createLinearGradient(0,0,0,760);tg.addColorStop(0,'rgba(4,10,20,0.95)');tg.addColorStop(1,'rgba(4,10,20,0)');c.fillStyle=tg;c.fillRect(0,0,W,760);c.restore();
+  const line=(parts,y,size)=>{const m=sz=>{c.font=`900 ${sz}px "Inter Display"`;c.letterSpacing='3px';const ws=parts.map(p=>c.measureText(p[0]).width);return [ws,ws.reduce((a,b)=>a+b,0)+sz*0.25*(parts.length-1)];};let [ws,tot]=m(size);if(tot>970){size*=970/tot;[ws,tot]=m(size);}let x=540-tot/2;parts.forEach((p,i)=>{txt(c,p[0],x+ws[i]/2,y,size,p[1],{sw:size*0.18,ls:3});x+=ws[i]+size*0.25;});};
+  c.save();c.shadowColor='rgba(0,0,0,0.9)';c.shadowBlur=40;c.shadowOffsetY=12;txt(c,'30 METERS UNDER THE SEA',540,130,54,'#ffd23f',{sw:12,ls:8});
+  line([['TRAPPED','#fff']],290,190);line([['60','#ff2a22'],['HOURS','#fff']],470,170);line([['AND','#fff'],['ALIVE','#ffd23f']],630,130);c.restore();vignette(c,0.45);}]);
