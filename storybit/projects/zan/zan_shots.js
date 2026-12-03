@@ -17,14 +17,22 @@ function muzzle(c,x,y,a,s=1,dir=-1){if(a<0||a>1.6)return;c.save();if(a<0.15){glo
   for(let i=0;i<7;i++){const ph=clamp(a/1.6);const r=(18+ph*80)*s*(0.6+hash(i)*0.6);c.fillStyle=`rgba(225,222,214,${0.75*(1-ph)})`;c.beginPath();c.arc(x+dir*(30+i*22+ph*60)*s,y-ph*50*s-hash(i*3)*20*s,r,0,TAU);c.fill();}c.restore();}
 function splashAt(c,x,y,a,s=1){if(a<0||a>1.4)return;c.save();const h=280*s*Math.sin(Math.PI*clamp(a/1.2));c.fillStyle='rgba(240,250,252,0.9)';c.strokeStyle='rgba(120,170,190,0.9)';c.lineWidth=3;c.beginPath();c.moveTo(x-40*s,y);c.quadraticCurveTo(x-20*s,y-h,x,y-h*1.05);c.quadraticCurveTo(x+20*s,y-h,x+40*s,y);c.fill();c.stroke();c.restore();}
 // lunch on the table (foreground), bites = 0..3
-function lunch(c,t,bites,shake=0){c.save();c.translate(Math.sin(t*60)*shake*6,0);const g=c.createLinearGradient(0,1560,0,H);g.addColorStop(0,'#8a5a34');g.addColorStop(1,'#5a3820');c.fillStyle=g;c.fillRect(-20,1560,W+40,400);c.strokeStyle=OL;c.lineWidth=6;seg(c,-20,1560,W+20,1560);c.strokeStyle='rgba(40,20,10,0.35)';c.lineWidth=3;for(let i=0;i<6;i++)seg(c,0,1620+i*55,W,1620+i*55+((i%2)?8:-6));
+function lunch(c,t,bites,shake=0,o={}){c.save();c.translate(Math.sin(t*60)*shake*6,0);const g=c.createLinearGradient(0,1560,0,H);g.addColorStop(0,'#8a5a34');g.addColorStop(1,'#5a3820');c.fillStyle=g;c.fillRect(-20,1560,W+40,400);c.strokeStyle=OL;c.lineWidth=6;seg(c,-20,1560,W+20,1560);c.strokeStyle='rgba(40,20,10,0.35)';c.lineWidth=3;for(let i=0;i<6;i++)seg(c,0,1620+i*55,W,1620+i*55+((i%2)?8:-6));
   c.fillStyle='#f4f2ec';c.strokeStyle=OL;c.lineWidth=5;c.beginPath();c.ellipse(470,1700,300,92,0,0,TAU);c.fill();c.stroke();c.strokeStyle='#4a6aa8';c.lineWidth=5;c.beginPath();c.ellipse(470,1700,250,72,0,0,TAU);c.stroke();
   // sandwich: two triangles, bitten
-  const tri=(x,y,flip,bit)=>{c.save();c.translate(x,y);c.scale(flip,1);c.beginPath();c.moveTo(-110,30);c.lineTo(110,30);c.lineTo(-60,-70);c.closePath();c.save();c.clip();
-      c.fillStyle='#e8c88a';c.fillRect(-120,-80,240,120);c.fillStyle='#5aa83a';c.fillRect(-120,-8,240,14);c.fillStyle='#d8503a';c.fillRect(-120,6,240,10);c.fillStyle='#f0dca8';c.fillRect(-120,16,240,14);
-      c.restore();c.strokeStyle=OL;c.lineWidth=5;c.beginPath();c.moveTo(-110,30);c.lineTo(110,30);c.lineTo(-60,-70);c.closePath();c.stroke();
-      for(let b=0;b<bit;b++){const bx=40-b*55,by=-10+b*8;c.fillStyle='#f4f2ec';c.beginPath();c.arc(bx,by-30,34,0,TAU);c.fill();c.strokeStyle=OL;c.lineWidth=4;c.beginPath();c.arc(bx,by-30,34,0.2,Math.PI*0.9);c.stroke();}c.restore();};
-  tri(380,1690,1,Math.min(bites,2));if(bites<4)tri(570,1700,-1,Math.max(0,bites-2));
+  // sandwich triangle; bites = number of scalloped bites taken from the tip, bt = time since last bite (crumbs)
+  const BITES=[[60,-38],[10,-18],[-40,2]];
+  const tri=(x,y,flip,bit,bt)=>{const oc=window._SWC||(window._SWC=document.createElement('canvas'));oc.width=300;oc.height=200;const o=oc.getContext('2d');o.translate(150,110);
+      const sh=()=>{o.beginPath();o.moveTo(-110,30);o.lineTo(110,30);o.lineTo(-60,-70);o.closePath();};
+      o.save();sh();o.clip();o.fillStyle='#e8c88a';o.fillRect(-120,-80,240,120);o.fillStyle='#c89a5a';o.fillRect(-120,26,240,6);o.fillStyle='#5aa83a';o.fillRect(-120,-8,240,14);o.fillStyle='#d8503a';o.fillRect(-120,6,240,10);o.fillStyle='#f0dca8';o.fillRect(-120,16,240,10);o.restore();
+      o.strokeStyle=OL;o.lineWidth=10;sh();o.save();o.clip();o.stroke();o.restore();
+      const C=[];for(let b=0;b<bit;b++){const [bx,by]=BITES[b];C.push([bx,by,40]);for(let k=-2;k<=2;k++){const an=-2.2+k*0.35;C.push([bx+Math.cos(an)*42,by+Math.sin(an)*42,13]);}}
+      o.globalCompositeOperation='destination-out';for(const [cx,cy,r] of C){o.beginPath();o.arc(cx,cy,r,0,TAU);o.fill();}
+      o.globalCompositeOperation='source-atop';o.strokeStyle='#f0dca8';o.lineWidth=14;for(const [cx,cy,r] of C){o.beginPath();o.arc(cx,cy,r,0,TAU);o.stroke();}o.strokeStyle=OL;o.lineWidth=8;for(const [cx,cy,r] of C){o.beginPath();o.arc(cx,cy,r,0,TAU);o.stroke();}
+      c.save();c.translate(x,y);c.scale(flip,1);c.drawImage(oc,-150,-110);
+      if(bt!=null&&bt<0.8&&bit>0){const [bx,by]=BITES[bit-1];for(let k=0;k<9;k++){const an=hash(k*3+bit)*TAU,v=60+hash(k*7)*120;c.fillStyle=k%2?'#e8c88a':'#c89a5a';c.strokeStyle=OL;c.lineWidth=2;c.beginPath();c.arc(bx+Math.cos(an)*v*bt,by-30+Math.sin(an)*v*bt*0.5+300*bt*bt,4+hash(k)*4,0,TAU);c.fill();c.stroke();}}
+      c.restore();};
+  tri(380,1690,1,Math.min(bites,3),o.bt);tri(570,1700,-1,0,null);
   // teacup with ripples
   c.fillStyle='#f4f2ec';c.strokeStyle=OL;c.lineWidth=5;c.beginPath();c.ellipse(880,1700,120,36,0,0,TAU);c.fill();c.stroke();c.beginPath();c.moveTo(800,1600);c.lineTo(960,1600);c.quadraticCurveTo(955,1690,880,1695);c.quadraticCurveTo(805,1690,800,1600);c.fill();c.stroke();
   c.beginPath();c.ellipse(975,1635,26,32,0,-1.2,1.4);c.lineWidth=10;c.stroke();c.lineWidth=5;c.strokeStyle='#4a6aa8';seg(c,810,1640,950,1640);
@@ -60,7 +68,7 @@ function askariLine(c,t,n,x0,x1,z,o={}){const L=[];for(let i=0;i<n;i++){const x=
 XZ.hook=(c,t,u,d)=>{const tl=TW('lost');const id=t<tl?'z_pal':'z_ruin';camAt(c,id,[-6,9,-14],1.25+u*0.02,{});smokeCol(c,t,pp(PAL.c1).x,pp(PAL.c1).y,0.6,0.8);smokeCol(c,t,pp(PAL.c2).x,pp(PAL.c2).y,1.6,0.7);
   palFlag(c,t,{lower:t>tl?1:0});const hits=[[0.5,PAL.c1],[1.5,PAL.c2],[2.6,PAL.c3],[tl-0.05,PAL.c1]];for(const [ht,w] of hits){const q=pp(w);boomAt(c,q.x,q.y,t-ht,0.6,ht*10);}c.restore();
   cgrade(c,t,{tint:'rgba(255,190,120,0.25)',v:0.5});const sh=Math.max(...hits.map(([ht])=>clamp(1-(t-ht)/0.4)*(t>ht?1:0)));regrade(c,'blur(2.5px)');
-  const bites=t<TW('finish')?Math.floor(u/1.4):t<TW('lunch')?2:4;lunch(c,t,Math.min(bites,4),sh);flash(c,sh*0.12);};
+  const BT=[0.9,2.1,3.3];const bites=BT.filter(b=>u>=b).length;const lb=bites?u-BT[bites-1]:null;lunch(c,t,bites,sh,{bt:lb});flash(c,sh*0.12);};
 // 2 · "In 1896, the British Empire went to war with Zanzibar, a small island kingdom off the coast of East Africa." the squadron → map zooms to the island
 XZ.empire=(c,t,u,d)=>{const tz=TW('zanzibar')-0.15;if(t<tz){camAt(c,'z_fleet',[18,10,190],1.0+u*0.02,{});c.restore();cgrade(c,t,{v:0.4});
     for(const [x,y,s] of FLEETM.slice(0,3))ujack(c,x-40*s,y-260*s,90*s,48*s,t,x);dzYear(c,'1896',kk(t,TW('1896')-0.1,0.35),420);
@@ -116,7 +124,7 @@ XZ.collapse=(c,t,u,d)=>{const tc=TW('collapsed')-0.1,tfl=TW('fled')-0.5;const id
   if(t<tc){[[LT(11)+0.2,PAL.c2],[TW('hit')-0.05,PAL.c1],[TW('hit')+0.4,PAL.roofR]].forEach(([ht,w],i)=>{const q=pp(w);boomAt(c,q.x,q.y,t-ht,1.1,i+5);});}
   smokeCol(c,t,pp([-18,6,-10]).x,pp([-18,6,-10]).y,LT(11),1.3,0.6);smokeCol(c,t,pp([-9,4,-10]).x,pp([-9,4,-10]).y,tc,1.2,0.55);
   if(t>=tc){const q=pp([-14,4,-10]);c.save();const a=t-tc;c.fillStyle=`rgba(200,190,170,${0.85*clamp(1-a/1.6)})`;c.beginPath();c.ellipse(q.x,q.y+80,500*eo(clamp(a/0.6)),260*eo(clamp(a/0.6)),0,0,TAU);c.fill();c.restore();}
-  c.restore();if(t>tfl){regrade(c,'blur(3px)');const k=clamp((t-tfl)/1.6);who(c,'khalid',[0,0,0],F('shock','worried','yell',{seed:5,f:-1,view:'3q',run:1,ph:t*9,abs:{x:lerp(-150,1250,k),y:1960,s:2.6}}));}flash(c,t<tc+0.3&&t>tc?0.4:0);cgrade(c,t,{tint:'rgba(255,160,90,0.3)',v:0.55});tagC(c,540,380,'KHALID FLEES',kk(t,TW('fled')));};
+  c.restore();if(t>tfl){regrade(c,'blur(3px)');const k=clamp((t-tfl)/1.6);who(c,'khalid',[0,0,0],F('shock','worried','yell',{seed:5,f:1,view:'3q',run:1,ph:t*9,abs:{x:lerp(-150,1250,k),y:1960,s:2.6}}));}flash(c,t<tc+0.3&&t>tc?0.4:0);cgrade(c,t,{tint:'rgba(255,160,90,0.3)',v:0.55});tagC(c,540,380,'KHALID FLEES',kk(t,TW('fled')));};
 // 13 · "And here's the unbelievable part." up the House of Wonders to its clock
 XZ.unbeliev=(c,t,u,d)=>{camAt(c,'z_clock',[24,26,-8.6],lerp(0.8,1.15,eo(clamp(u/d))),{});towerClock(c,t,2);c.restore();cgrade(c,t,{v:0.45});smokeCol(c,t,80,1400,LT(12)-3,1.4,0.35);};
 // 14 · "The entire conflict lasted approximately 38 minutes." the minute hand sweeps 9:02 → 9:40
@@ -124,7 +132,7 @@ XZ.minutes=(c,t,u,d)=>{camAt(c,'z_clock',[24,26,-8.6],1.2,{});const k=eio(clamp(
   stamp2(c,'38 MINUTES',540,1180,kk(t,TW('38')-0.1,0.3),'#ffd23f',150);tagC(c,540,1320,'9:02 → 9:40 AM',kk(t,TW('minutes')),'#e8e8e8');};
 
 // 15 · "Think about that." back to the lunch — still half a sandwich left
-XZ.think=(c,t,u,d)=>{camAt(c,'z_ruin',[-6,9,-14],1.25,{});smokeCol(c,t,pp(PAL.c1).x,pp(PAL.c1).y,LT(14)-4,0.8);palFlag(c,t,{uj:1,ujLow:0});c.restore();cgrade(c,t,{tint:'rgba(255,190,120,0.25)',v:0.5});regrade(c,'blur(2.5px)');lunch(c,t,2,0);};
+XZ.think=(c,t,u,d)=>{camAt(c,'z_ruin',[-6,9,-14],1.25,{});smokeCol(c,t,pp(PAL.c1).x,pp(PAL.c1).y,LT(14)-4,0.8);palFlag(c,t,{uj:1,ujLow:0});c.restore();cgrade(c,t,{tint:'rgba(255,190,120,0.25)',v:0.5});regrade(c,'blur(2.5px)');lunch(c,t,3,0);};
 // 16 · "A war started, a palace was destroyed, a ruler was forced out, all in less time than a television episode." three beats → a TV episode bar
 function tvSet(c,t,k,prog){c.save();c.translate(540,lerp(1100,780,eo(k)));c.globalAlpha=clamp(k*2);c.fillStyle='#5a3a24';c.strokeStyle=OL;c.lineWidth=8;c.beginPath();c.roundRect(-400,-300,800,560,40);c.fill();c.stroke();
   c.fillStyle='#1a1e24';c.beginPath();c.roundRect(-340,-250,560,420,50);c.fill();c.stroke();const g=c.createRadialGradient(-60,-40,40,-60,-40,360);g.addColorStop(0,'#3a6a8a');g.addColorStop(1,'#16222e');c.fillStyle=g;c.beginPath();c.roundRect(-320,-232,520,384,44);c.fill();
@@ -135,7 +143,7 @@ function tvSet(c,t,k,prog){c.save();c.translate(540,lerp(1100,780,eo(k)));c.glob
 XZ.montage=(c,t,u,d)=>{const t1=WT(15,4)-0.1,t2=WT(15,8)-0.1,t3=TW('all')-0.1;
   if(t<t1){camAt(c,'z_fleet',[18,10,190],1.1,dzSh(t,5));FLEETM.forEach(([x,y,s],i)=>muzzle(c,x,y-30*s,(t-LT(15)-i*0.15)%1.2,s*1.4,-1));c.restore();cgrade(c,t,{v:0.45});stamp2(c,'WAR STARTED',540,460,kk(t,LT(15)),'#ffd23f',100);return;}
   if(t<t2){camAt(c,'z_ruinC',[-14,8,-14],1.15,{});smokeCol(c,t,pp([-18,6,-10]).x,pp([-18,6,-10]).y,t1-3,1.3);smokeCol(c,t,pp([-9,4,-10]).x,pp([-9,4,-10]).y,t1-2,1.2);c.restore();cgrade(c,t,{tint:'rgba(255,160,90,0.3)',v:0.5});stamp2(c,'PALACE DESTROYED',540,460,kk(t,t1),'#ff4a3a',76);return;}
-  if(t<t3){camAt(c,'z_ruin',[-14,8,-14],1.5,{});smokeCol(c,t,pp(PAL.c1).x,pp(PAL.c1).y,t1-3,1.0);c.restore();regrade(c,'blur(3px)');const k=clamp((t-t2)/1.4);who(c,'khalid',[0,0,0],F('shock','worried','yell',{seed:5,f:-1,view:'3q',run:1,ph:t*9,abs:{x:lerp(-150,1250,k),y:1960,s:2.6}}));cgrade(c,t,{v:0.5});stamp2(c,'RULER FORCED OUT',540,460,kk(t,t2),'#ffd23f',76);return;}
+  if(t<t3){camAt(c,'z_ruin',[-14,8,-14],1.5,{});smokeCol(c,t,pp(PAL.c1).x,pp(PAL.c1).y,t1-3,1.0);c.restore();regrade(c,'blur(3px)');const k=clamp((t-t2)/1.4);who(c,'khalid',[0,0,0],F('shock','worried','yell',{seed:5,f:1,view:'3q',run:1,ph:t*9,abs:{x:lerp(-150,1250,k),y:1960,s:2.6}}));cgrade(c,t,{v:0.5});stamp2(c,'RULER FORCED OUT',540,460,kk(t,t2),'#ffd23f',76);return;}
   camAt(c,'z_throne',[0,1.7,-2],1.1,{});c.restore();regrade(c,'blur(9px) brightness(0.45)');tvSet(c,t,kk(t,t3,0.35),lerp(0,38/45,eio(clamp((t-t3-0.3)/1.8))));
   const k=kk(t,TW('episode')-0.1);if(k>0){c.save();c.globalAlpha=k;txt(c,'WAR: 38 MIN',540,1270,64,'#ffd23f',{sw:12});c.restore();}};
 // 17 · "It's remembered as the shortest recorded war in history." a brass plaque over the smoking ruins
