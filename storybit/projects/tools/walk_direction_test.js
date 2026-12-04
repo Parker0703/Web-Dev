@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');const fs=require('fs');const dir=process.argv[2],out=process.argv[3];
+(async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files','--disable-web-security']});const p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.log(e.message));
+await p.goto('file://'+dir+'/index.html');await p.waitForFunction('window.READY===true');await p.evaluate(()=>{window.NOCAP=1;});
+await p.evaluate(()=>{SHOTS.length=0;SHOTS.push([0,(c,t)=>{c.fillStyle='#9aa';c.fillRect(0,0,W,H);const V=[[1,'3q'],[-1,'3q'],[1,undefined],[-1,undefined]];for(let i=0;i<4;i++){for(let row=0;row<4;row++){const [f,view]=V[row];const ph=(t+i*0.06)*9;who(c,'khalid',[0,0,0],F('shock','worried','yell',{seed:5,f,view,run:1,ph,abs:{x:150+i*260,y:440+row*470,s:0.65}}));}}txt(c,'f:1',540,60,60,'#fff');txt(c,'f:-1',540,1010,60,'#fff');}]);});
+await p.evaluate(()=>renderFrame(1.0));const d=await p.evaluate(()=>grab(0.9));fs.writeFileSync(out,Buffer.from(d.split(',')[1],'base64'));await b.close();})();
